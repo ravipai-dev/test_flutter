@@ -3,7 +3,7 @@ name : test_workflow
 on:
     push:
         branches:
-            -main
+            - main
 jobs:
 
     test_code:
