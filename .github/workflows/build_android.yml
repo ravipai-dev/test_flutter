@@ -17,6 +17,8 @@ jobs:
         runs-on : ubuntu-latest
         permissions:
             contents: write
+        outputs:
+            new_tag: ${{ steps.bump.outputs.new_tag }}
         steps:
             - name : Checkout repo
               uses: actions/checkout@v7
@@ -62,6 +64,40 @@ jobs:
                 files:
                     build/app/outputs/flutter-apk/app-debug.apk
 
-            
+    build_ios:
+        needs: build_android
+        runs-on : macos-latest
+        permissions:
+            contents: write
+        steps:
+            - name : Checkout repo
+              uses: actions/checkout@v7
 
+            - name : setup flutter
+              uses: flutter-actions/setup-flutter@v4
+              with:
+                channel: stable
+                version: 3.41.9
 
+            - name : get dependency
+              run : flutter pub get
+
+            - name : flutter version
+              run: flutter --version
+
+            - name : build ios
+              run: flutter build ios --debug --no-codesign
+
+            - name : zip ios build
+              run: |
+                cd build/ios/iphoneos
+                mkdir -p Payload
+                cp -r Runner.app Payload/
+                zip -r app-debug.ipa Payload
+
+            - name: publish in release
+              uses : softprops/action-gh-release@v2
+              with :
+                tag_name: ${{ needs.build_android.outputs.new_tag }}
+                files:
+                    build/ios/iphoneos/app-debug.ipa
