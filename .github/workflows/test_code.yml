@@ -1,0 +1,25 @@
+name : test_workflow
+
+on:
+    push:
+        branches:
+            -main
+jobs:
+
+    test_code:
+        runs-on: ubuntu-latest
+        steps:
+            - name: checkout
+              uses: actions/checkout@v6
+            - name: install java 
+              uses: actions/setup-java@v6
+              with: 
+                distribution: temurin
+                java-version: '17'
+            - name: install flutter 
+              uses: flutter-actions/setup-flutter@v4
+              with: 
+                channel : stable
+                version: 3.41.9
+            - name : run test
+              run : flutter test
