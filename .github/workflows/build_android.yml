@@ -1,0 +1,30 @@
+name: Build android 
+
+on: 
+    push:
+      branches:
+        main
+
+jobs:
+    build_android:
+        runs-on : ubuntu-latest
+        steps:
+            - name : Checkout repo
+              uses: actions/checkout@v7
+            - name : Add java
+              uses: actions/setup-java@v6
+              with:
+                distribution: temurin
+                java-version: '17'
+            - name : setup flutter
+              uses: flutter-actions/setup-flutter@v4
+              with:
+                channel: stable
+                version: 3.41.9
+            - name : get dependency
+              run : flutter pub get
+
+            - name : flutter version
+              run: flutter --version
+
+
